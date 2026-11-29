@@ -69,7 +69,7 @@ interface Props {
   /** Gross annual salary to fill in for `initialCountry`, in that country's currency. */
   initialAnnualIncome?: number;
   /** US state to fill in when `initialCountry` is the US. */
-  initialUsState?: UsState;
+  initialUsState?: UsState | '';
 }
 
 function toTaxCalculationInput(form: FormState): TaxCalculationInput {
@@ -119,7 +119,7 @@ export function TaxForm({
   const [ukForm, setUkForm] = useState<UkFormState>(() => withSalary(initialUkFormState, 'uk'));
   const [usForm, setUsForm] = useState<UsFormState>(() => ({
     ...withSalary(initialUsFormState, 'us'),
-    ...(initialUsState ? { state: initialUsState } : {}),
+    ...(initialUsState !== undefined ? { state: initialUsState } : {}),
   }));
   const [singaporeForm, setSingaporeForm] = useState<SingaporeFormState>(() =>
     withSalary(initialSingaporeFormState, 'singapore'),

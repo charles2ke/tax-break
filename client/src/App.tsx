@@ -161,7 +161,7 @@ function AppShell() {
           key={country}
           initialCountry={country}
           initialAnnualIncome={formPrefill?.annualIncome}
-          initialUsState={formPrefill?.usState}
+          initialUsState={country === 'us' && formPrefill ? (formPrefill.usState ?? '') : undefined}
           onSubmit={handleSubmit}
           isSubmitting={isSubmitting}
           errorMessage={errorMessage}

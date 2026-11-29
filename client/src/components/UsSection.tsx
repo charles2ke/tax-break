@@ -8,7 +8,7 @@ const US_STATES = listUsStates();
 
 export interface UsFormState {
   filingStatus: UsFilingStatus;
-  state: UsState;
+  state: UsState | '';
   annualIncome: number;
   bonus: number;
   selfEmploymentIncome: number;
@@ -57,7 +57,7 @@ export function toUsTaxCalculationInput(form: UsFormState): UsTaxCalculationInpu
   return {
     country: 'us',
     filingStatus: form.filingStatus,
-    state: form.state,
+    ...(form.state ? { state: form.state } : {}),
     annualIncome: form.annualIncome,
     bonus: form.bonus,
     selfEmploymentIncome: form.selfEmploymentIncome,
@@ -133,8 +133,9 @@ export function UsSection({ form, onChange, step }: Props) {
               <select
                 className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm"
                 value={form.state}
-                onChange={(e) => update({ state: e.target.value as UsState })}
+                onChange={(e) => update({ state: e.target.value as UsState | '' })}
               >
+                <option value="">None (federal taxes only)</option>
                 {US_STATES.map((state) => (
                   <option key={state.code} value={state.code}>
                     {state.name}
