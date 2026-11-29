@@ -8,7 +8,9 @@ import lusca from 'lusca';
 import {
   calculateAdvanceTax,
   calculateInternationalTax,
+  compareCountryTaxes,
   compareRegimes,
+  getLatestAssessmentYear,
   listAssessmentYears,
   recommendItrForm,
 } from '@tax-break/tax-engine';
@@ -18,9 +20,11 @@ import { adminRouter } from './routes/admin';
 import { authRouter } from './routes/auth';
 import { integrationsRouter } from './routes/integrations';
 import { taxReturnsRouter } from './routes/taxReturns';
+import { getFxRatesProvider } from './services/fxRates';
 import {
   ValidationError,
   validateAdvanceTaxInput,
+  validateCountryTaxComparisonInput,
   validateInternationalTaxCalculationInput,
   validateItrRecommenderInput,
   validateTaxCalculationInput,
@@ -168,6 +172,25 @@ export function createApp() {
     const result = compareRegimes(input, configOverride);
     return res.json(result);
   });
+
+  // Rate limited like the integrations because the exchange rates may come from the ECB feed.
+  app.post(
+    '/api/compare-countries',
+    apiRateLimiter,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const input = validateCountryTaxComparisonInput(req.body);
+        const exchangeRates = await getFxRatesProvider().getRates();
+        const result = compareCountryTaxes(
+          { ...input, exchangeRates },
+          getEffectiveConfig(getLatestAssessmentYear()),
+        );
+        res.json(result);
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
 
   app.post('/api/advance-tax', (req: Request, res: Response) => {
     const input = validateAdvanceTaxInput(req.body);

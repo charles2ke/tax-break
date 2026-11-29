@@ -4,6 +4,7 @@ import type {
   InternationalTaxCalculationInput,
   TaxCalculationInput,
   TaxCountry,
+  UsState,
 } from '@tax-break/tax-engine';
 import type { FormState } from '../formTypes';
 import { initialFormState } from '../formTypes';
@@ -65,6 +66,10 @@ interface Props {
   isSubmitting: boolean;
   errorMessage?: string;
   initialCountry?: TaxCountry;
+  /** Gross annual salary to fill in for `initialCountry`, in that country's currency. */
+  initialAnnualIncome?: number;
+  /** US state to fill in when `initialCountry` is the US. */
+  initialUsState?: UsState;
 }
 
 function toTaxCalculationInput(form: FormState): TaxCalculationInput {
@@ -86,18 +91,38 @@ function toTaxCalculationInput(form: FormState): TaxCalculationInput {
   };
 }
 
-export function TaxForm({ onSubmit, isSubmitting, errorMessage, initialCountry }: Props) {
-  const [form, setForm] = useState<FormState>(initialFormState);
+export function TaxForm({
+  onSubmit,
+  isSubmitting,
+  errorMessage,
+  initialCountry,
+  initialAnnualIncome,
+  initialUsState,
+}: Props) {
+  const withSalary = <T extends { annualIncome: number }>(state: T, target: TaxCountry): T =>
+    initialAnnualIncome && initialCountry === target
+      ? { ...state, annualIncome: initialAnnualIncome }
+      : state;
+  const [form, setForm] = useState<FormState>(() =>
+    initialAnnualIncome && initialCountry === 'india'
+      ? { ...initialFormState, salary: { ...initialFormState.salary, basic: initialAnnualIncome } }
+      : initialFormState,
+  );
   const [country, setCountry] = useState<TaxCountry>(initialCountry ?? 'india');
   const [step, setStep] = useState(0);
-  const [irelandForm, setIrelandForm] = useState<IrelandFormState>(initialIrelandFormState);
-  const [netherlandsForm, setNetherlandsForm] = useState<NetherlandsFormState>(
-    initialNetherlandsFormState,
+  const [irelandForm, setIrelandForm] = useState<IrelandFormState>(() =>
+    withSalary(initialIrelandFormState, 'ireland'),
   );
-  const [ukForm, setUkForm] = useState<UkFormState>(initialUkFormState);
-  const [usForm, setUsForm] = useState<UsFormState>(initialUsFormState);
-  const [singaporeForm, setSingaporeForm] = useState<SingaporeFormState>(
-    initialSingaporeFormState,
+  const [netherlandsForm, setNetherlandsForm] = useState<NetherlandsFormState>(() =>
+    withSalary(initialNetherlandsFormState, 'netherlands'),
+  );
+  const [ukForm, setUkForm] = useState<UkFormState>(() => withSalary(initialUkFormState, 'uk'));
+  const [usForm, setUsForm] = useState<UsFormState>(() => ({
+    ...withSalary(initialUsFormState, 'us'),
+    ...(initialUsState ? { state: initialUsState } : {}),
+  }));
+  const [singaporeForm, setSingaporeForm] = useState<SingaporeFormState>(() =>
+    withSalary(initialSingaporeFormState, 'singapore'),
   );
 
   const handleChange = (updater: (f: FormState) => FormState) => setForm(updater);

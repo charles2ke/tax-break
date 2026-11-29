@@ -24,3 +24,9 @@ export function getConfig(assessmentYear: AssessmentYear): AssessmentYearConfig 
 export function listAssessmentYears(): AssessmentYear[] {
   return Object.keys(assessmentYearConfigs) as AssessmentYear[];
 }
+
+/** The most recent assessment year with a built-in configuration. */
+export function getLatestAssessmentYear(): AssessmentYear {
+  const years = listAssessmentYears();
+  return years[years.length - 1];
+}

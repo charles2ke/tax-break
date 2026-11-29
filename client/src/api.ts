@@ -1,5 +1,7 @@
 import type {
   AdvanceTaxResult,
+  CountryTaxComparisonInput,
+  CountryTaxComparisonResult,
   Form26ASSummary,
   AssessmentYear,
   InternationalTaxCalculationInput,
@@ -12,6 +14,7 @@ import type {
 import {
   calculateAdvanceTax as calculateAdvanceTaxLocally,
   calculateInternationalTax,
+  compareCountryTaxes as compareCountryTaxesLocally,
   compareRegimes,
   recommendItrForm,
 } from '@tax-break/tax-engine';
@@ -123,6 +126,30 @@ export async function getItrRecommendation(
   } catch (error) {
     if (!(error instanceof ApiError) || error.status === 404) {
       return recommendItrForm(input);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Compares one salary across every supported country. The API converts it with the configured
+ * exchange rates; offline, the browser uses the tax engine's indicative rates instead.
+ */
+export async function compareCountryTaxes(
+  input: CountryTaxComparisonInput,
+): Promise<CountryTaxComparisonResult> {
+  if (import.meta.env.VITE_CALCULATION_MODE === 'local') {
+    return compareCountryTaxesLocally(input);
+  }
+
+  try {
+    return await request<CountryTaxComparisonResult>('/api/compare-countries', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status === 404) {
+      return compareCountryTaxesLocally(input);
     }
     throw error;
   }

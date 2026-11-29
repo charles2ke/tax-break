@@ -9,10 +9,13 @@ import {
   YAxis,
 } from 'recharts';
 import type {
+  ComparisonCurrency,
   InternationalTaxResult,
   RegimeComparisonResult,
   TaxCalculationInput,
+  UsState,
 } from '@tax-break/tax-engine';
+import { COUNTRY_CURRENCIES } from '@tax-break/tax-engine';
 import { AdvanceTaxAndItrSection } from './AdvanceTaxAndItrSection';
 import { CurrencyConverter } from './CurrencyConverter';
 import { SaveExportActions } from './SaveExportActions';
@@ -22,6 +25,12 @@ interface Props {
   input?: TaxCalculationInput;
   onBack: () => void;
   onRequireLogin?: () => void;
+  /** Opens the country comparison for the estimate's gross salary (and US state, if any). */
+  onCompareCountries?: (
+    annualIncome: number,
+    currency: ComparisonCurrency,
+    usState?: UsState,
+  ) => void;
 }
 
 function formatCurrency(amount: number, currency = 'INR'): string {
@@ -32,12 +41,59 @@ function formatCurrency(amount: number, currency = 'INR'): string {
   }).format(amount);
 }
 
-export function ResultsView({ result, input, onBack, onRequireLogin }: Props) {
+/** Pay from employment: the only income the country comparison models. */
+function employmentIncome(result: InternationalTaxResult): number {
+  switch (result.country) {
+    case 'ireland':
+      return result.ireland.employmentIncome;
+    case 'netherlands':
+      return result.netherlands.employmentIncome;
+    case 'uk':
+      return result.uk.employmentIncome;
+    case 'us':
+      return result.us.wages;
+    case 'singapore':
+      return result.singapore.employmentIncome;
+  }
+}
+
+function ResultsNav({ onBack, onCompare }: { onBack: () => void; onCompare?: () => void }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+      <button
+        type="button"
+        onClick={onBack}
+        className="text-sm font-medium text-indigo-600 hover:underline"
+      >
+        ← Back to form
+      </button>
+      {onCompare && (
+        <button
+          type="button"
+          onClick={onCompare}
+          className="text-sm font-medium text-indigo-600 hover:underline"
+        >
+          Compare this salary across countries →
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function ResultsView({ result, input, onBack, onRequireLogin, onCompareCountries }: Props) {
   if ('country' in result) {
-    return <InternationalResultsView result={result} onBack={onBack} />;
+    return (
+      <InternationalResultsView
+        result={result}
+        onBack={onBack}
+        onCompareCountries={onCompareCountries}
+      />
+    );
   }
   const { old: oldRegime, new: newRegime, recommendedRegime, savings } = result;
   const recommended = recommendedRegime === 'old' ? oldRegime : newRegime;
+  // The new regime taxes all of the salary, including HRA, so this is the full gross salary.
+  const grossSalary = Math.round(newRegime.taxableSalaryIncome);
 
   const chartData = [
     {
@@ -52,13 +108,14 @@ export function ResultsView({ result, input, onBack, onRequireLogin }: Props) {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-6 text-sm font-medium text-indigo-600 hover:underline"
-      >
-        ← Back to form
-      </button>
+      <ResultsNav
+        onBack={onBack}
+        onCompare={
+          onCompareCountries && grossSalary > 0
+            ? () => onCompareCountries(grossSalary, 'INR')
+            : undefined
+        }
+      />
 
       <div className="rounded-lg bg-emerald-50 p-4 text-center">
         <p className="text-sm font-medium text-emerald-800">Recommended Regime</p>
@@ -174,9 +231,11 @@ export function ResultsView({ result, input, onBack, onRequireLogin }: Props) {
 function InternationalResultsView({
   result,
   onBack,
+  onCompareCountries,
 }: {
   result: InternationalTaxResult;
   onBack: () => void;
+  onCompareCountries?: Props['onCompareCountries'];
 }) {
   const countryNames: Record<InternationalTaxResult['country'], string> = {
     ireland: 'Ireland',
@@ -186,15 +245,18 @@ function InternationalResultsView({
     singapore: 'Singapore',
   };
   const country = countryNames[result.country];
+  const grossSalary = Math.round(employmentIncome(result));
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-6 text-sm font-medium text-indigo-600 hover:underline"
-      >
-        ← Back to form
-      </button>
+      <ResultsNav
+        onBack={onBack}
+        onCompare={
+          onCompareCountries && grossSalary > 0
+            ? () =>
+                onCompareCountries(grossSalary, COUNTRY_CURRENCIES[result.country], result.state)
+            : undefined
+        }
+      />
       <h1 className="text-2xl font-bold text-slate-900">{country} income tax estimate</h1>
       <dl className="mt-6 divide-y rounded-lg border border-slate-200 bg-white px-5">
         <InternationalRow

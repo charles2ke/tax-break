@@ -274,6 +274,7 @@ export function calculateUsTax(input: UsTaxCalculationInput): InternationalTaxRe
     effectiveTaxRate: grossIncome > 0 ? (totalTaxLiability / grossIncome) * 100 : 0,
     us: {
       filingStatus,
+      wages: round2(wages),
       ordinaryIncome,
       preferentialIncome,
       adjustments,

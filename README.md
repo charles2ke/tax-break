@@ -3,7 +3,8 @@
 **Tax Break** is an online individual income tax estimation portal. It supports detailed Indian
 Old vs New Regime calculations for the last five financial years (FY 2021-22 to FY 2025-26), plus
 resident individual income-tax
-estimates for Ireland, the Netherlands, the UK, the US, and Singapore.
+estimates for Ireland, the Netherlands, the UK, the US, and Singapore. A country comparison shows
+how much of the same salary you would keep in each of the six countries.
 
 🔗 **Live website:** [https://charles2ke.github.io/tax-break/](https://charles2ke.github.io/tax-break/)
 
@@ -16,8 +17,9 @@ estimates for Ireland, the Netherlands, the UK, the US, and Singapore.
 
 The screenshots below were captured from a local run of the client against the API server, using
 sample figures for FY 2025-26. The GitHub Pages demo runs the tax engine directly in the browser,
-so the tax comparison, advance tax schedule and ITR recommendation are all available there. The
-save/export and e-filing features need the backend API, so they are not available on the demo.
+so the regime comparison, country comparison, advance tax schedule and ITR recommendation are all
+available there. The save/export and e-filing features need the backend API, so they are not
+available on the demo.
 
 ### Home page
 
@@ -58,6 +60,10 @@ save/export and e-filing features need the backend API, so they are not availabl
 ### International estimate
 
 ![Ireland income tax estimate showing employment income, share vesting, pension relief, taxable income, tax credits, USC, PRSI, capital gains tax, total tax, net income and effective rate in euros](docs/screenshots/international-estimate.png)
+
+### Country comparison
+
+![Compare countries page for a USD 100,000 salary, ranking Singapore, the US, the UK, India, Ireland and the Netherlands by take-home pay, with each country's tax and effective rate, its gross salary and tax in the local currency, a stacked bar chart of take-home pay and tax, the exchange rates used, and what each estimate assumes](docs/screenshots/country-comparison.png)
 
 ## Features
 
@@ -118,6 +124,16 @@ save/export and e-filing features need the backend API, so they are not availabl
   spouse, child and parent reliefs, NSman, course fees, life insurance and foreign maid levy
   reliefs subject to the SGD 80,000 personal relief cap, and the 60% personal income tax rebate
   capped at SGD 200.
+- A country comparison that runs one gross salary, entered in INR, EUR, GBP, USD or SGD, through
+  all six calculators and ranks the countries by take-home pay. It shows each country's tax,
+  effective rate and take-home pay in the chosen currency, the gross salary and tax in the local
+  currency, and a chart. Each estimate assumes a single employee whose salary is their only income
+  and who claims no optional deductions; India uses the cheaper regime for a resident below 60
+  under the latest year's rules, and US state income tax is added only when you pick a state.
+  Salaries are converted with the `FX_RATES_PROVIDER` rates through the API, or with indicative
+  built-in rates when calculating in the browser. "Detailed estimate" opens a country's full form
+  with the converted salary filled in, and every results page links to the comparison with that
+  estimate's salary filled in; the US state carries over in both directions.
 - Capital gains tax (equity/other STCG and LTCG, Sections 111A/112/112A) at the rates applicable to
   the selected year, factored into the regime comparison.
 - Advance tax installment schedule (15%/45%/75%/100% due-date breakdown) with an estimate of
@@ -191,6 +207,10 @@ server creates a local SQLite database (see `DB_PATH`) with the required tables.
 - `POST /api/calculate` — accepts a full income + deductions payload and returns the tax
   breakdown for both regimes (capital gains included). If an authenticated admin has overridden the
   configuration for the assessment year, the override is used instead of the built-in defaults.
+- `POST /api/compare-countries` — accepts `{ annualIncome, currency, countries?, usState? }` and
+  returns the estimated tax and take-home pay on that salary in each country (all six by default),
+  ranked by take-home pay. Amounts are converted with the `FX_RATES_PROVIDER` rates, and India uses
+  the effective configuration (including any admin override) for the latest assessment year.
 - `GET /api/config/:assessmentYear` — returns the effective slab/deduction configuration for a
   given assessment year (e.g. `FY2021-22` … `FY2025-26`), including any admin override.
 - `POST /api/advance-tax` — computes the quarterly advance tax installment schedule and an
@@ -291,6 +311,8 @@ post-processed by Jekyll.
 
 `VITE_CALCULATION_MODE=local` makes the deployed Pages site run tax calculations directly in the
 browser using `packages/tax-engine`, so it does not depend on a separately hosted backend API.
+The country comparison there converts currencies with the tax engine's indicative built-in
+exchange rates rather than live market rates.
 
 ## E-filing integration
 

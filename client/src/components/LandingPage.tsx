@@ -4,9 +4,10 @@ import { COUNTRY_OPTIONS, getCountryOption } from '../countries';
 
 interface LandingPageProps {
   onGetStarted: (country: TaxCountry) => void;
+  onCompareCountries: () => void;
 }
 
-export function LandingPage({ onGetStarted }: LandingPageProps) {
+export function LandingPage({ onGetStarted, onCompareCountries }: LandingPageProps) {
   const [country, setCountry] = useState<TaxCountry>('india');
   const selected = getCountryOption(country);
 
@@ -74,6 +75,23 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
           className="mt-6 w-full rounded-md bg-indigo-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-indigo-500 sm:w-auto"
         >
           Calculate my {selected.label} tax
+        </button>
+      </section>
+
+      <section className="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">Weighing a move abroad?</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Compare the tax and take-home pay on one salary across all {COUNTRY_OPTIONS.length}{' '}
+            countries side by side.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onCompareCountries}
+          className="w-full shrink-0 rounded-md border border-indigo-600 px-6 py-3 text-base font-semibold text-indigo-600 hover:bg-indigo-50 sm:w-auto"
+        >
+          Compare countries
         </button>
       </section>
 

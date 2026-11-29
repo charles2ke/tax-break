@@ -2,12 +2,18 @@ import {
   AgeCategory,
   ItrTaxpayerDetails,
   AssessmentYear,
+  COMPARISON_CURRENCIES,
+  ComparisonCurrency,
+  COUNTRY_CURRENCIES,
+  CountryTaxComparisonInput,
   InternationalTaxCalculationInput,
   ItrRecommenderInput,
   listAssessmentYears,
   listUsStates,
   TaxCalculationInput,
+  TaxCountry,
   TaxesPaidBreakdown,
+  UsState,
 } from '@tax-break/tax-engine';
 
 const VALID_AGE_CATEGORIES: AgeCategory[] = ['below60', '60to80', 'above80'];
@@ -184,6 +190,52 @@ export function validateInternationalTaxCalculationInput(
   }
 
   return input as unknown as InternationalTaxCalculationInput;
+}
+
+const VALID_COMPARISON_COUNTRIES = Object.keys(COUNTRY_CURRENCIES) as TaxCountry[];
+
+/**
+ * Validates a cross-country comparison request. Only the known fields are copied, so a client
+ * cannot supply its own exchange rates.
+ */
+export function validateCountryTaxComparisonInput(body: unknown): CountryTaxComparisonInput {
+  if (typeof body !== 'object' || body === null) {
+    throw new ValidationError('Request body must be an object');
+  }
+  const input = body as Record<string, unknown>;
+
+  if (!isNonNegativeNumber(input.annualIncome)) {
+    throw new ValidationError('annualIncome must be a non-negative number');
+  }
+  if (!COMPARISON_CURRENCIES.includes(input.currency as ComparisonCurrency)) {
+    throw new ValidationError(`currency must be one of: ${COMPARISON_CURRENCIES.join(', ')}`);
+  }
+  const result: CountryTaxComparisonInput = {
+    annualIncome: input.annualIncome,
+    currency: input.currency as ComparisonCurrency,
+  };
+
+  if (input.countries !== undefined) {
+    if (
+      !Array.isArray(input.countries) ||
+      input.countries.length === 0 ||
+      input.countries.some((country) => !VALID_COMPARISON_COUNTRIES.includes(country))
+    ) {
+      throw new ValidationError(
+        `countries must be a non-empty list of: ${VALID_COMPARISON_COUNTRIES.join(', ')}`,
+      );
+    }
+    result.countries = input.countries as TaxCountry[];
+  }
+  if (input.usState !== undefined) {
+    const validStates = listUsStates().map((state) => state.code);
+    if (typeof input.usState !== 'string' || !validStates.includes(input.usState as UsState)) {
+      throw new ValidationError(`usState must be one of: ${validStates.join(', ')}`);
+    }
+    result.usState = input.usState as UsState;
+  }
+
+  return result;
 }
 
 function validateIrelandFields(input: Record<string, unknown>): void {
