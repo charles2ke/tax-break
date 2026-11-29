@@ -108,16 +108,35 @@ describe('EcbFxRatesProvider', () => {
   });
 
   it('falls back to the cached snapshot when the feed is unavailable', async () => {
+    const recentDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     globalThis.fetch = vi
       .fn()
-      .mockImplementation(async () => new Response(ECB_FEED)) as unknown as typeof fetch;
+      .mockImplementation(
+        async () => new Response(ECB_FEED.replace('2026-09-15', recentDate)),
+      ) as unknown as typeof fetch;
+    await new EcbFxRatesProvider().getRates();
+
+    const fetchMock = vi.fn().mockRejectedValue(new Error('offline'));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    const snapshot = await new EcbFxRatesProvider().getRates();
+
+    expect(fetchMock).toHaveBeenCalled();
+    expect(snapshot.source).toBe('cache');
+    expect(snapshot.date).toBe(recentDate);
+    expect(snapshot.rates.USD).toBeCloseTo(1.0812, 6);
+  });
+
+  it('falls back to static rates when the cached snapshot is too old', async () => {
+    const oldDate = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    globalThis.fetch = vi
+      .fn()
+      .mockImplementation(
+        async () => new Response(ECB_FEED.replace('2026-09-15', oldDate)),
+      ) as unknown as typeof fetch;
     await new EcbFxRatesProvider().getRates();
 
     globalThis.fetch = vi.fn().mockRejectedValue(new Error('offline')) as unknown as typeof fetch;
-    const snapshot = await new EcbFxRatesProvider().getRates();
-
-    expect(snapshot.source).toBe('cache');
-    expect(snapshot.rates.USD).toBeCloseTo(1.0812, 6);
+    await expect(new EcbFxRatesProvider().getRates()).resolves.toMatchObject({ source: 'static' });
   });
 
   it('falls back to static rates when there is no cache either', async () => {
