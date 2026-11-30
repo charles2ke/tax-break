@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ValidationError,
+  validateCountryTaxComparisonInput,
   validateItrTaxpayerDetails,
   validateTaxesPaidBreakdown,
 } from '../src/validation';
@@ -87,5 +88,40 @@ describe('validateItrTaxpayerDetails', () => {
     expect(() =>
       validateItrTaxpayerDetails(baseTaxpayer({ dateOfBirth: '1990-99-99' })),
     ).toThrow(ValidationError);
+  });
+});
+
+describe('validateCountryTaxComparisonInput', () => {
+  it('keeps only the comparison fields, ignoring client-supplied exchange rates', () => {
+    expect(
+      validateCountryTaxComparisonInput({
+        annualIncome: 80000,
+        currency: 'EUR',
+        countries: ['ireland', 'netherlands'],
+        usState: 'NY',
+        exchangeRates: { base: 'EUR', rates: { EUR: 1, USD: 100 } },
+      }),
+    ).toEqual({
+      annualIncome: 80000,
+      currency: 'EUR',
+      countries: ['ireland', 'netherlands'],
+      usState: 'NY',
+    });
+  });
+
+  it('rejects an invalid income, currency, country list or US state', () => {
+    const valid = { annualIncome: 50000, currency: 'USD' };
+    for (const body of [
+      null,
+      { ...valid, annualIncome: -1 },
+      { ...valid, annualIncome: '50000' },
+      { ...valid, currency: 'JPY' },
+      { ...valid, countries: [] },
+      { ...valid, countries: 'us' },
+      { ...valid, countries: ['us', 'france'] },
+      { ...valid, usState: 'ZZ' },
+    ]) {
+      expect(() => validateCountryTaxComparisonInput(body)).toThrow(ValidationError);
+    }
   });
 });

@@ -507,6 +507,8 @@ export interface UkTaxBreakdown {
 export interface UsTaxBreakdown {
   /** Filing status the estimate was produced for. */
   filingStatus: UsFilingStatus;
+  /** Wages and bonus from employment. */
+  wages: number;
   /** Wages, bonus and other ordinary income before adjustments. */
   ordinaryIncome: number;
   /** Qualified dividends and net long-term capital gains taxed at preferential rates. */
@@ -798,4 +800,71 @@ export interface ItrRecommenderInput {
 export interface ItrRecommendation {
   recommendedForm: ItrForm;
   reasons: string[];
+}
+
+/** Exchange rates quoted against a single base currency. */
+export interface ExchangeRateTable {
+  /** Currency the rates are quoted against, e.g. `EUR`. */
+  base: string;
+  /** Units of each currency per one unit of `base`. */
+  rates: Record<string, number>;
+  /** Publication date of the rates (YYYY-MM-DD), when known. */
+  date?: string;
+  /** Where the rates came from, e.g. `ecb`, `cache` or `static` for the built-in table. */
+  source?: string;
+}
+
+/** Currencies a cross-country comparison can be entered and reported in. */
+export type ComparisonCurrency = 'INR' | 'EUR' | 'GBP' | 'USD' | 'SGD';
+
+/**
+ * One gross salary compared across countries for a single resident employee with no optional
+ * deductions, reliefs or other income.
+ */
+export interface CountryTaxComparisonInput {
+  /** Gross annual employment income, in `currency`. */
+  annualIncome: number;
+  /** Currency `annualIncome` is entered in; converted results are reported in it too. */
+  currency: ComparisonCurrency;
+  /** Countries to compare. Defaults to every supported country. */
+  countries?: TaxCountry[];
+  /** US state whose income tax is added to the US estimate. Omit for federal taxes only. */
+  usState?: UsState;
+  /** Rates used to convert between currencies. Defaults to the built-in indicative rates. */
+  exchangeRates?: ExchangeRateTable;
+}
+
+export interface CountryTaxComparisonEntry {
+  country: TaxCountry;
+  /** Tax year whose rates the estimate uses, e.g. `2025/26`. */
+  taxYear: string;
+  /** Currency the country assesses tax in. */
+  localCurrency: string;
+  /** Units of the local currency per one unit of the comparison currency. */
+  exchangeRate: number;
+  /** Gross income converted into the local currency. */
+  localGrossIncome: number;
+  /** Total tax, including the social contributions each calculator models, in the local currency. */
+  localTotalTax: number;
+  /** Take-home pay in the local currency. */
+  localNetIncome: number;
+  /** Total tax converted back into the comparison currency. */
+  totalTax: number;
+  /** Take-home pay in the comparison currency. */
+  netIncome: number;
+  /** Total tax as a percentage of gross income. */
+  effectiveTaxRate: number;
+  /** India only: the cheaper regime the estimate uses. */
+  regime?: Regime;
+  /** US only: the state whose income tax is included. */
+  state?: UsState;
+}
+
+export interface CountryTaxComparisonResult {
+  annualIncome: number;
+  currency: ComparisonCurrency;
+  /** Rates used to convert between currencies. */
+  exchangeRates: ExchangeRateTable;
+  /** One entry per country, from the highest take-home pay to the lowest. */
+  entries: CountryTaxComparisonEntry[];
 }

@@ -8,6 +8,7 @@
  * finally to a small static table, so the API always answers.
  */
 
+import { INDICATIVE_EXCHANGE_RATES } from '@tax-break/tax-engine';
 import { getDb } from '../db';
 import { httpRequestText } from './http';
 
@@ -37,14 +38,9 @@ const ECB_DAILY_URL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily
 /**
  * Indicative rates used only when neither the ECB feed nor a cached snapshot is available. They
  * are clearly labelled as `static` in the API response so the UI can warn that they are stale.
+ * The tax engine owns them so offline (GitHub Pages) comparisons use the same values.
  */
-const STATIC_RATES: Record<string, number> = {
-  EUR: 1,
-  INR: 95.5,
-  GBP: 0.85,
-  USD: 1.08,
-  SGD: 1.45,
-};
+const STATIC_RATES: Record<string, number> = INDICATIVE_EXCHANGE_RATES.rates;
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);

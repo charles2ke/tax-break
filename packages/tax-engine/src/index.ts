@@ -1,5 +1,10 @@
 export * from './types';
-export { getConfig, listAssessmentYears, assessmentYearConfigs } from './config';
+export {
+  getConfig,
+  getLatestAssessmentYear,
+  listAssessmentYears,
+  assessmentYearConfigs,
+} from './config';
 export { calculateHraExemption } from './calculators/hra';
 export { calculateHouseProperty } from './calculators/houseProperty';
 export { calculateDeductions } from './calculators/deductions';
@@ -9,6 +14,12 @@ export { calculateSurcharge } from './calculators/surcharge';
 export { calculateTaxForRegime } from './calculators/regime';
 export { compareRegimes } from './calculators/compare';
 export { calculateInternationalTax } from './calculators/international';
+export {
+  compareCountryTaxes,
+  COMPARISON_CURRENCIES,
+  COUNTRY_CURRENCIES,
+  INDICATIVE_EXCHANGE_RATES,
+} from './calculators/countryComparison';
 export { calculateIrelandTax } from './calculators/ireland';
 export { calculateNetherlandsTax } from './calculators/netherlands';
 export { calculateUkTax } from './calculators/uk';

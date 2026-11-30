@@ -88,6 +88,19 @@ describe('calculateUsTax', () => {
     expect(result.us.capitalGainsTax).toBeCloseTo(20000 * 0.15, 2);
   });
 
+  it('reports wages and bonus apart from other income', () => {
+    const result = calculateUsTax({
+      country: 'us',
+      annualIncome: 80000,
+      bonus: 5000,
+      interestIncome: 1000,
+      selfEmploymentIncome: 2000,
+      longTermCapitalGains: 3000,
+    });
+    expect(result.us.wages).toBe(85000);
+    expect(result.us.ordinaryIncome).toBe(88000);
+  });
+
   it('charges self-employment tax and deducts half of it', () => {
     const result = calculateUsTax({
       country: 'us',

@@ -9,6 +9,8 @@ export interface CountryOption {
   tagline: string;
   /** Bullet points shown on the landing page. */
   features: string[];
+  /** What the simplified salary-only estimate assumes on the country comparison page. */
+  comparisonNote: string;
 }
 
 export const COUNTRY_OPTIONS: CountryOption[] = [
@@ -26,6 +28,8 @@ export const COUNTRY_OPTIONS: CountryOption[] = [
       'Capital gains under Sections 111A, 112A and 112',
       'Form 26AS upload that pre-fills your income and TDS',
     ],
+    comparisonNote:
+      'Cheaper of the old and new regimes for a resident below 60, with the salaried standard deduction, the Section 87A rebate, surcharge and 4% cess. No HRA or Chapter VI-A deductions; EPF contributions are not deducted.',
   },
   {
     value: 'ireland',
@@ -40,6 +44,8 @@ export const COUNTRY_OPTIONS: CountryOption[] = [
       'Age-related pension/AVC relief',
       'Medical expenses and rent tax credits',
     ],
+    comparisonNote:
+      'Single PAYE employee with the personal and employee tax credits, plus USC and PRSI.',
   },
   {
     value: 'netherlands',
@@ -54,6 +60,8 @@ export const COUNTRY_OPTIONS: CountryOption[] = [
       'Box 2 substantial interest income',
       'Box 3 deemed return on savings, investments and debts',
     ],
+    comparisonNote:
+      'Employee below the AOW (state pension) age: Box 1 tax including national insurance premiums, less the general and labour tax credits. No 30% ruling; include any holiday allowance in the salary.',
   },
   {
     value: 'uk',
@@ -68,6 +76,8 @@ export const COUNTRY_OPTIONS: CountryOption[] = [
       'Class 1 employee National Insurance',
       'Student loan and postgraduate loan repayments',
     ],
+    comparisonNote:
+      'Income tax at England, Wales and Northern Ireland rates with the personal allowance (tapered above £100,000), plus Class 1 employee National Insurance. No pension or student loan deductions.',
   },
   {
     value: 'us',
@@ -82,6 +92,8 @@ export const COUNTRY_OPTIONS: CountryOption[] = [
       'Child tax credit, payroll, self-employment and net investment income taxes',
       'State income tax for all 50 states and DC',
     ],
+    comparisonNote:
+      'Federal income tax for a single filer with the standard deduction, plus Social Security and Medicare taxes and, if you choose a state, its income tax.',
   },
   {
     value: 'singapore',
@@ -96,6 +108,8 @@ export const COUNTRY_OPTIONS: CountryOption[] = [
       '250% deduction for approved donations',
       'Personal income tax rebate of 60%, capped at $200',
     ],
+    comparisonNote:
+      'Tax resident below 55 with earned income relief and the 60% tax rebate capped at S$200. CPF contributions are not deducted.',
   },
 ];
 
